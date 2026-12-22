@@ -1,36 +1,36 @@
 # DevFlow CLI
 
-**Azure Boards, Azure Repos e Azure Pipelines em um único terminal.**
+**Azure Boards, Azure Repos and Azure Pipelines in a single terminal.**
 
 [![CI](https://github.com/felipeflosii/devflow-cli/actions/workflows/tests.yml/badge.svg)](https://github.com/felipeflosii/devflow-cli/actions/workflows/tests.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)](https://www.python.org/)
 [![Version](https://img.shields.io/badge/release-v1.0.0-008080)](https://github.com/felipeflosii/devflow-cli/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-O **DevFlow CLI v1.0.0** reúne consulta e organização de tarefas, automação de branches/commits/Pull Requests, Sprints, monitoramento de CI/CD e um dashboard interativo em tela cheia. Destina-se a equipes que utilizam **Azure DevOps Services**, com repositórios de código no **Azure Repos**.
+DevFlow CLI v1.0.0 brings together task querying and organization, branch/commit/Pull Request automation, Sprints, CI/CD monitoring, and a full-screen interactive dashboard. It is intended for teams using **Azure DevOps Services**, with source code repositories in **Azure Repos**.
 
-> **Nota:** o GitHub hospeda e distribui o código-fonte desta ferramenta; o DevFlow opera sobre repositórios *Azure Repos*, não automatiza PRs de repositórios hospedados no GitHub. Projeto comunitário não oficial, sem afiliação com a Microsoft.
+> **Note:** GitHub hosts and distributes this tool's source code; DevFlow operates on *Azure Repos* repositories and does not automate PRs for repositories hosted on GitHub. Unofficial community project, not affiliated with Microsoft.
 
-## Destaques da v1.0.0
+## Highlights of v1.0.0
 
-- **Dashboard TUI** com menu, pesquisa, navegação por setas, painel de detalhes, F5 e atalhos, utilizando [`prompt_toolkit`](https://python-prompt-toolkit.readthedocs.io/).
-- **Atualizador `dev update`** com spinner e barra de **etapas concluídas**: nunca apresenta porcentagem fictícia de download.
-- **Instalação cross-platform** com `pipx`: scripts em Bash para Linux/macOS e PowerShell para Windows.
-- **Compatibilidade com automação**: `dev dashboard --view ... --json` mantém resultados estruturados, sem interações.
-- **Segurança operacional**: evita comandos Git destrutivos e não armazena credenciais do Azure DevOps nos arquivos de configuração.
+- **TUI Dashboard** with menu, search, arrow-key navigation, details panel, F5 and shortcuts, built with [`prompt_toolkit`](https://python-prompt-toolkit.readthedocs.io/).
+- **`dev update` updater** with a spinner and a bar of **completed steps**: it never shows a fictitious download percentage.
+- **Cross-platform installation** with `pipx`: Bash scripts for Linux/macOS and PowerShell for Windows.
+- **Automation compatibility**: `dev dashboard --view ... --json` returns structured results, without interaction.
+- **Operational safety**: avoids destructive Git commands and does not store Azure DevOps credentials in configuration files.
 
-## Instalação rápida
+## Quick install
 
-Pré-requisitos: **Python 3.10+**, **Git**, **pipx** e uma conta com acesso ao Azure DevOps. Para autenticar, use `az login` (Azure CLI) ou um PAT fornecido pela variável de ambiente `ADO_PAT`.
+Prerequisites: **Python 3.10+**, **Git**, **pipx** and an account with access to Azure DevOps. To authenticate, use `az login` (Azure CLI) or a PAT provided through the `ADO_PAT` environment variable.
 
-Instalação recomendada para qualquer sistema, após configurar o `pipx`:
+Recommended installation for any system, after setting up `pipx`:
 
 ```bash
 pipx install 'git+https://github.com/felipeflosii/devflow-cli.git@v1.0.0'
 dev --version
 ```
 
-No **Zorin OS / Ubuntu**, caso ainda não tenha `pipx`:
+On Zorin OS / Ubuntu, if you don't have `pipx` yet:
 
 ```bash
 sudo apt update
@@ -38,7 +38,7 @@ sudo apt install -y git python3 pipx
 pipx ensurepath
 ```
 
-Para usar os instaladores com barra de progresso, **baixe e revise o arquivo antes de executá-lo**:
+To use the installers with a progress bar, **download and review the file before running it**:
 
 ```bash
 curl -fsSLo devflow-install.sh https://raw.githubusercontent.com/felipeflosii/devflow-cli/v1.0.0/install.sh
@@ -46,59 +46,59 @@ less devflow-install.sh
 bash devflow-install.sh
 ```
 
-No Windows, use `install.ps1` no PowerShell. Veja [instalação detalhada](docs/INSTALACAO.md), incluindo PATH, permissões, autenticação e soluções de problemas.
+On Windows, use `install.ps1` in PowerShell. See the [detailed installation guide](docs/INSTALACAO.md), including PATH, permissions, authentication and troubleshooting.
 
-> Os links de instalação na tag `v1.0.0` somente funcionarão **após** a tag ser publicada no GitHub.
+> The installation links for the `v1.0.0` tag will only work **after** the tag is published on GitHub.
 
-## Configuração inicial
+## Initial setup
 
-Dentro de um clone **Azure Repos** (não o clone do repositório GitHub do DevFlow):
+Inside an **Azure Repos** clone (not the DevFlow GitHub repository clone):
 
 ```bash
 az login
-dev init       # Detecta organização, projeto e repositório a partir de origin
-dev doctor     # Diagnóstico de Git, Azure DevOps e autenticação
-dev tasks      # Tasks abertas atribuídas a você (incluindo sem data)
+dev init       # Detects organization, project and repository from origin
+dev doctor     # Diagnostics for Git, Azure DevOps and authentication
+dev tasks      # Open tasks assigned to you (including those without a date)
 ```
 
-Alternativamente:
+Alternatively:
 
 ```bash
-dev init --org MinhaOrg --project 'Meu Projeto' --repo minha-api --base main --remote origin
+dev init --org MyOrg --project 'My Project' --repo my-api --base main --remote origin
 ```
 
-A configuração é salva por repositório, sem tokens. Não é necessário repetir `dev init` ao atualizar a ferramenta.
+Configuration is saved per repository, without tokens. You don't need to run `dev init` again when updating the tool.
 
-## Fluxo diário
+## Daily workflow
 
 ```bash
-dev dashboard          # TUI em tela cheia com pesquisa e detalhes
-dev tasks              # Minhas Tasks pendentes
-dev tasks --all        # Tasks abertas de toda a equipe + responsável + PBI
-dev show 8             # Work Item e cadeia Epic > Feature > PBI > Task
-dev start 8            # Branch feature/8-... vinculada à Task
-dev save 'Implementa validações'  # Commit com AB#8 e push
-dev finish             # Cria PR e retorna à branch base; SEM merge
-dev main --update      # Atualiza branch base apenas se fast-forward
+dev dashboard          # Full-screen TUI with search and details
+dev tasks              # My pending tasks
+dev tasks --all        # Open tasks for the whole team + assignee + PBI
+dev show 8             # Work Item and chain Epic > Feature > PBI > Task
+dev start 8            # Branch feature/8-... linked to the Task
+dev save 'Implement validations'  # Commit with AB#8 and push
+dev finish             # Creates PR and returns to the base branch; NO merge
+dev main --update      # Updates base branch only if fast-forward
 ```
 
-Comandos disponíveis para consultar o projeto:
+Commands available for querying the project:
 
-| Área | Comandos |
+| Area | Commands |
 |---|---|
 | Work Items | `dev tasks`, `dev pbi`, `dev features`, `dev epics`, `dev workitems`, `dev show ID` |
-| Gestão | `dev new`, `dev assign`, `dev claim`, `dev plan`, `dev sprint` |
-| Git e PR | `dev start`, `dev save`, `dev finish`, `dev main`, `dev sync`, `dev prs`, `dev pr ID` |
+| Management | `dev new`, `dev assign`, `dev claim`, `dev plan`, `dev sprint` |
+| Git and PR | `dev start`, `dev save`, `dev finish`, `dev main`, `dev sync`, `dev prs`, `dev pr ID` |
 | CI/CD | `dev pipelines`, `dev builds`, `dev build ID`, `dev runs ID`, `dev run ID ID`, `dev deploys` |
-| Produtividade | `dev dashboard`, `dev doctor`, `dev status`, `dev current`, `dev update` |
+| Productivity | `dev dashboard`, `dev doctor`, `dev status`, `dev current`, `dev update` |
 
-Consulte todos os argumentos com `dev <comando> --help`. O [manual completo](docs/MANUAL.md) contém exemplos, limitações e fluxos para cada comando.
+See all arguments with `dev <command> --help`. The [full manual](docs/MANUAL.md) contains examples, limitations and workflows for each command.
 
-## Dashboard interativo
+## Interactive dashboard
 
-`dev dashboard` inicia a nova interface TUI quando há terminal interativo. Use **↑ / ↓** para selecionar, **Tab** e **Shift+Tab** para mudar de visão, **/** para pesquisar, **Enter** para detalhes, **F5** para atualizar, **S** para iniciar uma Task com confirmação e **Q** para sair. Digite `?` para abrir a ajuda. O painel oferece oito seções: resumo, minhas Tasks, equipe, PRs, Sprint, pipelines, builds e falhas de CI.
+`dev dashboard` launches the new TUI interface when an interactive terminal is available. Use **↑ / ↓** to select, **Tab** and **Shift+Tab** to switch views, **/** to search, **Enter** for details, **F5** to refresh, **S** to start a Task with confirmation, and **Q** to quit. Type `?` to open help. The panel offers eight sections: summary, my Tasks, team, PRs, Sprint, pipelines, builds and CI failures.
 
-Para execução em CI, pipes, containers sem TTY ou scripts:
+For CI runs, pipes, containers without a TTY, or scripts:
 
 ```bash
 dev dashboard --view summary --json
@@ -106,42 +106,42 @@ dev dashboard --view tasks --all --state 'To Do'
 dev dashboard --view builds --failed --json
 ```
 
-## Instalar / atualizar com progresso
+## Install / update with progress
 
 ```bash
-dev update --check       # Apenas consulta última release estável do GitHub
-dev update               # Pede confirmação antes de instalar
-dev update --tag v1.0.0 --yes  # Instala uma tag especificada, de modo não interativo
+dev update --check       # Only checks the latest stable release on GitHub
+dev update               # Asks for confirmation before installing
+dev update --tag v1.0.0 --yes  # Installs a specified tag non-interactively
 ```
 
-Durante a instalação, o terminal mostra o avanço das **3 etapas** (release identificada, instalação do pacote, ajuste do PATH), mais uma animação de atividade enquanto o `pipx` trabalha. **Não é uma medição em bytes baixados.** A atualização pode ser feita em qualquer diretório, sem `dev init`.
+During installation, the terminal shows progress across **3 steps** (release identified, package installation, PATH adjustment), plus an activity animation while `pipx` works. **This is not a measurement of bytes downloaded.** The update can be run from any directory, without `dev init`.
 
-## Segurança e limites
+## Security and limits
 
-- Nunca faça commit de `ADO_PAT` ou de qualquer segredo. Para acesso com Azure CLI, use `az login`; `pipx` não autentica o Git no Azure Repos.
-- `dev finish` **abre uma PR, mas não faz merge, não aprova revisões e não conclui a Task automaticamente**.
-- `dev main --update` faz **somente fast-forward**, se possível, e verifica alterações locais.
-- `dev deploys`, `dev builds` e o dashboard apenas **consultam** informações de CI/CD.
-- Ações que criam ou alteram Work Items precisam das permissões corretas na organização.
-- O teste de integração com um Azure DevOps real depende de credenciais e permissões do usuário; os testes automatizados utilizam mocks.
+- Never commit `ADO_PAT` or any secret. For access with Azure CLI, use `az login`; `pipx` does not authenticate Git against Azure Repos.
+- `dev finish` **opens a PR, but does not merge, approve reviews or close the Task automatically**.
+- `dev main --update` performs **fast-forward only**, when possible, and checks for local changes.
+- `dev deploys`, `dev builds` and the dashboard only **query** CI/CD information.
+- Actions that create or modify Work Items require the correct permissions in the organization.
+- The integration test against a real Azure DevOps depends on the user's credentials and permissions; automated tests use mocks.
 
-Leia [SECURITY.md](SECURITY.md) para divulgação responsável de vulnerabilidades e permissões mínimas recomendadas.
+Read [SECURITY.md](SECURITY.md) for responsible vulnerability disclosure and recommended minimum permissions.
 
-## Documentação do projeto
+## Project documentation
 
-- [Manual completo dos comandos](docs/MANUAL.md)
-- [Instalação e atualização](docs/INSTALACAO.md)
-- [Arquitetura e decisões técnicas](docs/ARQUITETURA.md)
-- [Perguntas frequentes e diagnóstico](docs/FAQ.md)
-- [Publicação oficial no GitHub](docs/PUBLICAR_NO_GITHUB.md)
-- [Política de segurança](SECURITY.md)
-- [Como contribuir](CONTRIBUTING.md)
-- [Código de conduta](CODE_OF_CONDUCT.md)
-- [Suporte](SUPPORT.md)
-- [Histórico de mudanças](CHANGELOG.md)
-- [Notas da v1.0.0](RELEASE_NOTES.md)
+- [Full command manual](docs/MANUAL.md)
+- [Installation and update](docs/INSTALACAO.md)
+- [Architecture and technical decisions](docs/ARQUITETURA.md)
+- [FAQ and diagnostics](docs/FAQ.md)
+- [Official GitHub publication](docs/PUBLICAR_NO_GITHUB.md)
+- [Security policy](SECURITY.md)
+- [How to contribute](CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+- [Support](SUPPORT.md)
+- [Change history](CHANGELOG.md)
+- [v1.0.0 release notes](RELEASE_NOTES.md)
 
-## Desenvolvimento
+## Development
 
 ```bash
 git clone https://github.com/felipeflosii/devflow-cli.git
@@ -152,6 +152,6 @@ python -m pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-No PowerShell, ative o virtualenv com `.venv\Scripts\Activate.ps1`.
+In PowerShell, activate the virtualenv with `.venv\Scripts\Activate.ps1`.
 
-**Licença MIT.** Desenvolvido de forma independente; leia [LICENSE](LICENSE).
+**MIT License.** Independently developed; see [LICENSE](LICENSE).
